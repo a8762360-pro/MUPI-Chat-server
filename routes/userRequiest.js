@@ -2,11 +2,11 @@ const express = require("express");
 const { ObjectId } = require("mongodb");
 const admin = require("firebase-admin");
 const verifyFirebaseToken = require("../Middleeare/verifyFirebaseToken");
+const bcrypt = require('bcrypt');
 
-const userRequest = (userRequiestCollection,usercollection) => {
+const userRequest = (userRequiestCollection, usercollection) => {
     const router = express.Router();
 
-    // নতুন ইউজার রিকোয়েস্ট তৈরি করা (User তখনও তৈরি হবে না)
     router.post("/", async (req, res) => {
         try {
             const { email } = req.body;
@@ -30,7 +30,15 @@ const userRequest = (userRequiestCollection,usercollection) => {
             const newRequest = {
                 ...req.body,
                 status: "pending",
-                createdAt: new Date().toISOString(),
+                createdAt: new Date().toLocaleString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: true,
+                }),
             };
 
             const result = await userRequiestCollection.insertOne(newRequest);
@@ -44,7 +52,6 @@ const userRequest = (userRequiestCollection,usercollection) => {
         }
     });
 
-    // সব ইউজার রিকোয়েস্ট দেখা
     router.get("/", verifyFirebaseToken, async (req, res) => {
         try {
             const result = await userRequiestCollection.find().toArray();
@@ -58,7 +65,7 @@ const userRequest = (userRequiestCollection,usercollection) => {
         }
     });
 
-    // ACCEPT Request: Firebase-এ user তৈরি + usersCollection-এ রাখা + request ডিলিট
+
     router.post("/approve/:id", verifyFirebaseToken, async (req, res) => {
         try {
             const id = req.params.id;
@@ -66,6 +73,7 @@ const userRequest = (userRequiestCollection,usercollection) => {
             if (!ObjectId.isValid(id)) {
                 return res.status(400).send({ success: false, message: "Invalid request ID" });
             }
+            // console.log(req.body)
 
             const query = { _id: new ObjectId(id) };
             const userReq = await userRequiestCollection.findOne(query);
@@ -75,6 +83,7 @@ const userRequest = (userRequiestCollection,usercollection) => {
             }
 
             const {
+                uid,
                 name,
                 email,
                 password,
@@ -85,7 +94,6 @@ const userRequest = (userRequiestCollection,usercollection) => {
                 semester,
             } = userReq;
 
-            // Step 1: Firebase User তৈরি বা বিদ্যমান ইউজার খোঁজা
             let firebaseUser;
             try {
                 firebaseUser = await admin.auth().createUser({
@@ -101,12 +109,13 @@ const userRequest = (userRequiestCollection,usercollection) => {
                     throw authError;
                 }
             }
+            const hashPassword = await bcrypt.hash(password, 10);
 
-
-            // Step 2: নতুন ইউজার অবজেক্ট তৈরি (password বাদ দিয়ে)
             const newUser = {
+                uid: req.body.uid,
                 name,
                 email,
+                password: hashPassword,
                 role: role || "student",
                 idCard,
                 imageName: imageName || "",
@@ -114,10 +123,18 @@ const userRequest = (userRequiestCollection,usercollection) => {
                 semester: role === "student" ? semester || "" : "",
                 firebaseUid: firebaseUser.uid,
                 status: "approved",
-                createdAt: new Date().toISOString()           
+                createdAt: new Date().toLocaleString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: true,
+                }),
             };
+            console.log("newUser", newUser)
 
-            // Step 3: usersCollection-এ সেভ এবং pending request ডিলিট করা
             await usercollection.insertOne(newUser);
             await userRequiestCollection.deleteOne(query);
 
@@ -125,6 +142,7 @@ const userRequest = (userRequiestCollection,usercollection) => {
                 success: true,
                 message: "User created in Firebase and approved successfully!",
                 uid: firebaseUser.uid,
+                data: newUser
             });
         } catch (err) {
             console.error("Error approving user request:", err);

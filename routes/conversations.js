@@ -80,7 +80,7 @@ const createConversationRouter = (conversationCollection, friendRequestCollectio
             const chatId = decodeURIComponent(req.params.chatId);
             const timestamp = req.params.timestamp;
             const { sms } = req.query;
-            console.log("jfa", chatId, timestamp)
+            console.log("time", timestamp)
 
             const filter = { chatId: chatId };
             const updateDoc = {
@@ -89,13 +89,16 @@ const createConversationRouter = (conversationCollection, friendRequestCollectio
                         timestamp: timestamp
                     }
                 }
+
             };
+            // console.log("kmrfklc d", updateDoc)
 
             const result = await conversationCollection.updateOne(filter, updateDoc);
 
             if (result.modifiedCount === 0) {
                 return res.status(404).send({ message: "Message not found or already deleted" });
             }
+
 
             res.status(200).send({ message: "Message deleted successfully", result });
         } catch (error) {

@@ -7,7 +7,7 @@ const userRequest = require('./userRequiest');
 module.exports = (userscollection) => {
 
     // 1. POST /users 
-    router.post('/', async (req, res) => {
+    router.post('/', verifyFirebaseToken, async (req, res) => {
         try {
             const userFullData = req.body;
 
@@ -15,6 +15,7 @@ module.exports = (userscollection) => {
                 const hashedPassword = await bcrypt.hash(userFullData.password, 10);
                 userFullData.password = hashedPassword;
             }
+            console.log(userFullData)
 
             const result = await userscollection.insertOne(userFullData);
             res.status(201).send(result);
@@ -33,7 +34,8 @@ module.exports = (userscollection) => {
                         name: 1,
                         email: 1,
                         imageName: 1,
-                        idCard: 1
+                        idCard: 1,
+                        role: 1
                     }
                 })
                 .toArray()
@@ -43,43 +45,31 @@ module.exports = (userscollection) => {
         }
     });
 
-    // // 4. PATCH /users/join-group 
-    // router.patch('/join-group', verifyFirebaseToken, async (req, res) => {
-    //     try {
-    //         const { email, groupName, groupID } = req.body;
-    //         console.log(email, groupID, groupName)
 
-    //         if (!email || !groupName) {
-    //             return res.status(400).send({ message: "Email and groupName are required" });
-    //         }
+    router.get("/role/:id", verifyFirebaseToken, async (req, res) => {
+        try {
+            const { uid } = req.params;
 
-    //         const result = await userscollection.updateOne(
-    //             { email: email },
-    //             {
-    //                 $addToSet: {
-    //                     groups: { name: groupName, groupId: groupID }
-    //                 }
-    //             }
-    //         );
+            const userDoc = await userscollection.findOne({ _id: uid });
 
-    //         if (result.matchedCount === 0) {
-    //             return res.status(404).send({ message: "User not found" });
-    //         }
+            if (!userDoc) {
+                return res.status(404).send({ message: "User not found" });
+            }
 
-    //         res.status(200).send({
-    //             message: "Successfully joined the group",
-    //             result
-    //         });
-    //     } catch (error) {
-    //         console.error("Error joining group:", error);
-    //         res.status(500).send({ message: "Failed to join group", error: error.message });
-    //     }
-    // });
+            res.status(200).send(userDoc);
+        } catch (error) {
+            console.error("Error fetching user by uid:", error);
+            res.status(500).send({
+                success: false,
+                message: "Failed to fetch user",
+            });
+        }
+});
 
-    // // 4. GET /users/:email 
-    router.get('/:email', verifyFirebaseToken, async (req, res) => {
+    router.get('/:email', async (req, res) => {
         try {
             const email = req.params.email;
+            console.log(email)
             const result = await userscollection.findOne({ email: email });
 
             if (!result) {
