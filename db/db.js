@@ -7,8 +7,7 @@ const createConversationRouter = require('../routes/conversations');
 const createUserReuiestRouter = require('../routes/userRequiest')
 const friendRequestRouter = require('../routes/friendRequest')
 
-const uri = `mongodb://mupichat:ISYpBhcIZosmkiCD@ac-tnfghrx-shard-00-00.i4vs1nh.mongodb.net:27017,ac-tnfghrx-shard-00-01.i4vs1nh.mongodb.net:27017,ac-tnfghrx-shard-00-02.i4vs1nh.mongodb.net:27017/?ssl=true&replicaSet=atlas-pgcyip-shard-0&authSource=admin&appName=Cluster0
-`;
+const uri = process.env.MONGODB_URL
 const client = new MongoClient(uri);
 
 async function connectToMongoDB(app) {
