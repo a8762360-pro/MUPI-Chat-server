@@ -1,5 +1,5 @@
 const express = require('express');
-const verifyFirebaseToken = require('../Middleeare/verifyFirebaseToken');
+const verifyFirebaseToken = require('../src/Middleeare/verifyFirebaseToken');
 
 const friendRequest = (friendRequestCollection, conversationCollection) => {
     const router = express.Router();

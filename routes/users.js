@@ -1,5 +1,5 @@
 const express = require('express');
-const verifyFirebaseToken = require('../Middleeare/verifyFirebaseToken');
+const verifyFirebaseToken = require('../src/Middleeare/verifyFirebaseToken');
 const router = express.Router();
 const bcrypt = require('bcrypt');
 const userRequest = require('./userRequiest');

@@ -1,7 +1,8 @@
 // middleware/verifyFirebaseToken.js
-const admin = require("firebase-admin");
+import admin from 'firebase-admin';
 
-const verifyFirebaseToken = async (req, res, next) => {
+
+export const verifyFirebaseToken = async (req, res, next) => {
     const authorization = req.headers.authorization;
     if (!authorization) {
         return res.status(401).send({ message: 'Unauthorized access: No token provided' });
@@ -20,4 +21,4 @@ const verifyFirebaseToken = async (req, res, next) => {
     }
 };
 
-module.exports = verifyFirebaseToken;
+// module.exports = verifyFirebaseToken;

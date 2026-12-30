@@ -4,7 +4,7 @@ require('dotenv').config();
 // const { connectToMongoDB } = require('./db/db'); 
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 4000;
 
 
 const admin = require("firebase-admin");
@@ -22,11 +22,11 @@ app.use(cors());
 app.use(express.json());
 
 app.get('/', (req, res) => {
-    res.send('running my server');
+    res.send('running MupiCircle server');
 });
 
 async function startServer() {
-    await connectToMongoDB(app); // এখানে app পাস করে দেওয়া হলো যাতে রাউটগুলো রেজিস্টার হতে পারে
+    await connectToMongoDB(app); 
     app.listen(port, () => {
         console.log(`server is running on port ${port}`);
     });
