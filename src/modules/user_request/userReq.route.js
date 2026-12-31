@@ -1,5 +1,5 @@
 import express from "express";
-import { verifyFirebaseToken } from "../../Middleeare/verifyFirebaseToken.js";
+import { verifyFirebaseToken } from "../../Middleware/verifyFirebaseToken.js";
 import { userRequestController } from "./userReq.controller.js";
 
 const userRequestRouter = express.Router();

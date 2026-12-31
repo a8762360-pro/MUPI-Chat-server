@@ -1,6 +1,6 @@
 import express from "express";
-import { verifyFirebaseToken } from "../../Middleeare/verifyFirebaseToken.js";
 import { conversationController } from "./conversatio.controller.js";
+import { verifyFirebaseToken } from "../../Middleware/verifyFirebaseToken.js";
 
 
 const conversasionRoutes = express.Router();

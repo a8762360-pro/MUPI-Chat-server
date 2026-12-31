@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { verifyFirebaseToken } from '../../Middleeare/verifyFirebaseToken.js';
+import { verifyFirebaseToken } from '../../Middleware/verifyFirebaseToken.js';
 import { friendRequestController } from './friendReq.controller.js';
 
 const friendRequestRouter = Router();

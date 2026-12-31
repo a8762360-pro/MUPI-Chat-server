@@ -13,9 +13,11 @@ dotenv.config();
 
 const app = express();
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+app.use(cors({
+    origin: true,
+    methods: [ "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS" ],
+    credentials: true
+})); app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 

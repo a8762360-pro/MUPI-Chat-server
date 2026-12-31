@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { verifyFirebaseToken } from "../../Middleeare/verifyFirebaseToken.js";
+import { verifyFirebaseToken } from "../../Middleware/verifyFirebaseToken.js";
 import { createGroupController as groupController } from "./group.controller.js";
 import { upload } from "./group.service.js";
 
