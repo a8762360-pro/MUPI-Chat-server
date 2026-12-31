@@ -15,10 +15,11 @@ dotenv.config();
 const require = createRequire(import.meta.url);
 const app = express();
 
+const rawConfig = process.env.FIREBASE_SERVICE_ACCOUNT;
 // Firebase Admin setup (env first, local admin.json fallback)
-const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
-    ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
-    : require('../admin.json');
+const serviceAccount = JSON.parse(
+    rawConfig.trim().startsWith('{') ? rawConfig : Buffer.from(rawConfig, "base64").toString('utf-8')
+)
 
 
 if (!admin.apps.length) {
@@ -26,6 +27,7 @@ if (!admin.apps.length) {
         credential: admin.credential.cert(serviceAccount),
     });
 }
+
 
 // Middleware
 app.use(cors());
