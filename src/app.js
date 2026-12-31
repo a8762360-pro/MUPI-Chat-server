@@ -9,25 +9,39 @@ import conversasionRoutes from './modules/conversation/conversation.route.js';
 import userRequestRouter from './modules/user_request/userReq.route.js';
 import friendRequestRouter from './modules/friend_request/friendReq.route.js';
 
-
 dotenv.config();
 
 const require = createRequire(import.meta.url);
 const app = express();
 
-const rawConfig = process.env.FIREBASE_SERVICE_ACCOUNT;
-// Firebase Admin setup (env first, local admin.json fallback)
-const serviceAccount = JSON.parse(
-    rawConfig.trim().startsWith('{') ? rawConfig : Buffer.from(rawConfig, "base64").toString('utf-8')
-)
+function loadServiceAccount() {
+    const rawConfig = process.env.FIREBASE_SERVICE_ACCOUNT;
 
+    if (rawConfig && rawConfig.trim()) {
+        const trimmed = rawConfig.trim();
+        const jsonText = trimmed.startsWith('{')
+            ? trimmed
+            : Buffer.from(trimmed, 'base64').toString('utf-8');
+        return JSON.parse(jsonText);
+    }
 
-if (!admin.apps.length) {
+    // Local fallback (only when env var is not set)
+    try {
+        return require('./admin.json');
+    } catch {
+        return null;
+    }
+}
+
+const serviceAccount = loadServiceAccount();
+
+if (serviceAccount && !admin.apps.length) {
     admin.initializeApp({
         credential: admin.credential.cert(serviceAccount),
     });
+} else if (!serviceAccount) {
+    console.warn('FIREBASE_SERVICE_ACCOUNT is not set; Firebase Admin skipped.');
 }
-
 
 // Middleware
 app.use(cors());
@@ -38,12 +52,10 @@ app.get('/', (req, res) => {
     res.send('running MupiCircle server');
 });
 
-
 app.use('/users', usersRouter);
 app.use('/allGroups', createGroupRouter);
 app.use('/conversations', conversasionRoutes);
 app.use('/userRequiest', userRequestRouter);
 app.use('/friendRequest', friendRequestRouter);
-
 
 export default app;
