@@ -36,7 +36,10 @@ app.use('/userRequiest', userRequestRouter);
 app.use('/friendRequest', friendRequestRouter);
 
 // Routes
-app.get('/', (req, res) => {
-    res.send('running MupiCircle server');
+app.get("/", (req, res) => {
+    res.json({
+        "mupi circle server is run": true,
+    });
 });
+
 export default app;
